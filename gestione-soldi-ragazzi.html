@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gestione Soldi • Per Ragazzi</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #22c55e; --primary-dark: #16a34a; --danger: #ef4444;
+      --bg: #f0fdf4; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+      --border: #e2e8f0; --header-bg: #ffffff; --nav-bg: #ffffff;
+    }
+    body.theme-verde { --primary:#22c55e; --primary-dark:#16a34a; --bg:#f0fdf4; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --header-bg:#fff; --nav-bg:#fff; }
+    body.theme-blu { --primary:#3b82f6; --primary-dark:#2563eb; --bg:#eff6ff; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --header-bg:#fff; --nav-bg:#fff; }
+    body.theme-viola { --primary:#8b5cf6; --primary-dark:#7c3aed; --bg:#f5f3ff; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --header-bg:#fff; --nav-bg:#fff; }
+    body.theme-arancio { --primary:#f97316; --primary-dark:#ea580c; --bg:#fff7ed; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --header-bg:#fff; --nav-bg:#fff; }
+    body.theme-rosa { --primary:#ec4899; --primary-dark:#db2777; --bg:#fdf2f8; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --header-bg:#fff; --nav-bg:#fff; }
+    body.theme-scuro { --primary:#22c55e; --primary-dark:#16a34a; --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --border:#334155; --header-bg:#1e293b; --nav-bg:#1e293b; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; transition: background 0.25s, color 0.25s; }
+
+    #onboarding { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, #dcfce7, #bbf7d0, #86efac); transition: background 0.3s; }
+    #onboarding.theme-blu { background: linear-gradient(160deg, #dbeafe, #bfdbfe, #93c5fd); }
+    #onboarding.theme-viola { background: linear-gradient(160deg, #ede9fe, #ddd6fe, #c4b5fd); }
+    #onboarding.theme-arancio { background: linear-gradient(160deg, #ffedd5, #fed7aa, #fdba74); }
+    #onboarding.theme-rosa { background: linear-gradient(160deg, #fce7f3, #fbcfe8, #f9a8d4); }
+    #onboarding.theme-scuro { background: linear-gradient(160deg, #1e293b, #0f172a, #020617); }
+
+    .onboarding-card { background: white; border-radius: 28px; padding: 26px 20px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); max-height: 96vh; overflow-y: auto; }
+    body.theme-scuro .onboarding-card { background: #1e293b; color: #f1f5f9; }
+    .logo { font-size: 48px; text-align: center; margin-bottom: 6px; }
+    .onboarding-card h1 { text-align: center; font-size: 22px; margin-bottom: 4px; color: var(--primary-dark); }
+    .onboarding-card > p { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .form-group input { width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 14px; font-size: 16px; outline: none; background: #fff; color: #1e293b; }
+    .form-group input:focus { border-color: var(--primary); }
+    body.theme-scuro .form-group input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+    .theme-option { border: 3px solid #e2e8f0; border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.2s; background: #f8fafc; }
+    .theme-option.selected { border-color: var(--primary); background: #f0fdf4; transform: scale(1.04); }
+    body.theme-scuro .theme-option { background: #0f172a; border-color: #334155; }
+    body.theme-scuro .theme-option.selected { background: #14532d; border-color: #22c55e; }
+    .theme-option .swatch { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .theme-option span { font-size: 11px; font-weight: 600; }
+
+    .btn-primary { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 16px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-primary:active { transform: scale(0.98); background: var(--primary-dark); }
+
+    #app { display: none; flex-direction: column; height: 100vh; max-width: 480px; margin: 0 auto; background: var(--bg); position: relative; }
+    header { background: var(--header-bg); padding: 14px 18px 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    header .greeting { font-size: 14px; color: var(--muted); }
+    header .name { font-size: 19px; font-weight: 700; }
+    .stars-badge { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 4px; }
+
+    main { flex: 1; overflow-y: auto; padding: 14px 14px 100px; -webkit-overflow-scrolling: touch; }
+    nav.bottom { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--nav-bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 16px; z-index: 100; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); }
+    nav.bottom button { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--muted); cursor: pointer; padding: 4px 6px; }
+    nav.bottom button.active { color: var(--primary); font-weight: 600; }
+    nav.bottom button span.icon { font-size: 20px; }
+
+    .pie-container { background: var(--card); border-radius: 22px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+    .pie-wrapper { position: relative; width: 210px; height: 210px; margin: 0 auto 10px; }
+    .pie-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+    .pie-center .balance { font-size: 21px; font-weight: 800; }
+    .pie-center .label { font-size: 12px; color: var(--muted); }
+    .action-buttons { display: flex; gap: 14px; justify-content: center; margin-top: 6px; }
+    .btn-circle { width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 30px; font-weight: 700; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 14px rgba(0,0,0,0.15); }
+    .btn-circle:active { transform: scale(0.92); }
+    .btn-plus { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+    .btn-minus { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    .section-title { font-size: 15px; font-weight: 700; margin: 16px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .tx-item { background: var(--card); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .tx-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-info .cat { font-weight: 600; font-size: 14px; }
+    .tx-info .date { font-size: 11px; color: var(--muted); }
+    .tx-amount { font-weight: 700; font-size: 15px; }
+    .tx-amount.positive { color: var(--primary); }
+    .tx-amount.negative { color: #ef4444; }
+
+    .account-card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); }
+    .account-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+    .account-info h3 { font-size: 15px; }
+    .account-info p { font-size: 12px; color: var(--muted); }
+    .account-balance { margin-left: auto; font-weight: 800; font-size: 17px; color: var(--primary-dark); }
+
+    .progress-box { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); }
+    .progress-box h3 { font-size: 15px; margin-bottom: 8px; }
+    .progress-bar { height: 12px; background: #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
+    body.theme-scuro .progress-bar { background: #334155; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f59e0b); border-radius: 8px; transition: width 0.4s; }
+    .progress-text { font-size: 12px; color: var(--muted); text-align: center; }
+
+    .reward-card { background: var(--card); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); position: relative; }
+    .reward-card.locked { opacity: 0.5; filter: grayscale(0.5); }
+    .reward-card.claimed { border: 2px solid var(--primary); }
+    .reward-emoji { font-size: 32px; }
+    .reward-info { flex: 1; }
+    .reward-info h4 { font-size: 14px; margin-bottom: 2px; }
+    .reward-info p { font-size: 11px; color: var(--muted); }
+    .reward-stars { font-size: 12px; font-weight: 700; color: #b45309; background: #fef3c7; padding: 3px 8px; border-radius: 8px; }
+    .claim-btn { margin-top: 6px; background: var(--primary); color: white; border: none; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .claimed-badge { position: absolute; top: 8px; right: 8px; background: #dcfce7; color: #166534; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+
+    .game-card {
+      background: var(--card); border-radius: 18px; padding: 18px 14px; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 12px; cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .game-card:active { transform: scale(0.97); }
+    .game-card .g-emoji { font-size: 42px; margin-bottom: 8px; }
+    .game-card h4 { font-size: 16px; margin-bottom: 4px; }
+    .game-card p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .play-btn {
+      background: var(--primary); color: white; border: none; padding: 10px 24px;
+      border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+
+    .settings-card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); }
+    .settings-card h3 { font-size: 14px; margin-bottom: 12px; color: var(--primary-dark); }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--card); width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 20px 16px 32px; max-height: 92vh; overflow-y: auto; color: var(--text); position: relative; z-index: 2; -webkit-overflow-scrolling: touch; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-header h2 { font-size: 17px; }
+    .close-btn { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; color: #1e293b; }
+    body.theme-scuro .close-btn { background: #334155; color: #f1f5f9; }
+
+        .calc-display {
+      background: #f0fdf4; border-radius: 16px; padding: 16px 18px; text-align: right;
+      font-size: 34px; font-weight: 800; margin-bottom: 14px; min-height: 64px;
+      display: flex; align-items: center; justify-content: flex-end; color: var(--primary-dark);
+      letter-spacing: 0.5px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      font-variant-numeric: tabular-nums;
+    }
+    body.theme-scuro .calc-display { background: #0f172a; color: #4ade80; }
+    .calc-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+      user-select: none; -webkit-user-select: none;
+    }
+    .calc-btn {
+      background: #f1f5f9; border: none; border-radius: 16px;
+      min-height: 56px; height: 56px; padding: 0;
+      font-size: 24px; font-weight: 700; cursor: pointer; color: #0f172a;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+      position: relative; z-index: 5; pointer-events: auto;
+      user-select: none; -webkit-user-select: none;
+    }
+    body.theme-scuro .calc-btn { background: #334155; color: #f1f5f9; }
+    .calc-btn:active, .calc-btn.pressed { transform: scale(0.96); filter: brightness(0.92); }
+    .calc-btn.op { background: #dcfce7; color: #166534; font-size: 26px; }
+    body.theme-scuro .calc-btn.op { background: #14532d; color: #86efac; }
+    .calc-btn.equals { background: var(--primary); color: white; }
+    .calc-btn.equals.wide, .calc-btn.equals[style*="span"] { min-height: 54px; }
+    .calc-btn.util { background: #e2e8f0; color: #334155; font-size: 18px; }
+    body.theme-scuro .calc-btn.util { background: #475569; color: #e2e8f0; }
+    .calc-btn.zero { grid-column: span 1; }
+    @media (max-width: 400px) {
+      .calc-btn { min-height: 52px; height: 52px; font-size: 22px; border-radius: 14px; }
+      .calc-display { font-size: 30px; min-height: 58px; padding: 14px 16px; }
+      .calc-grid { gap: 8px; }
+    }
+    .modal {
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+    .modal-overlay {
+      align-items: flex-end;
+    }
+
+    .selected-cat-box { padding: 12px; background: #f0fdf4; border-radius: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    body.theme-scuro .selected-cat-box { background: #0f172a; border: 1px solid #334155; }
+    .cat-list { display: none; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 14px; padding: 6px; background: var(--card); }
+    .cat-item { display: flex; align-items: center; gap: 10px; padding: 12px 12px; border-radius: 12px; cursor: pointer; user-select: none; }
+    .cat-item:active { background: #f0fdf4; }
+    body.theme-scuro .cat-item:active { background: #334155; }
+    .cat-item .emoji { font-size: 20px; width: 32px; text-align: center; flex-shrink: 0; }
+    .cat-item .name { font-weight: 500; flex: 1; font-size: 14px; }
+    .cat-item .arrow { font-size: 12px; color: var(--muted); transition: transform 0.2s; }
+    .cat-item .arrow.open { transform: rotate(180deg); }
+    .subcats { display: none; flex-direction: column; gap: 1px; padding: 0 0 4px 42px; }
+    .subcats.open { display: flex !important; }
+    .subcat-item { padding: 10px 12px; border-radius: 10px; font-size: 13px; cursor: pointer; user-select: none; }
+    .subcat-item:active { background: #dcfce7; }
+    body.theme-scuro .subcat-item:active { background: #14532d; }
+
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-120px); background: #1e293b; color: white; padding: 12px 22px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 300; transition: transform 0.3s; box-shadow: 0 8px 24px rgba(0,0,0,0.25); max-width: 90%; text-align: center; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+    .empty .emoji { font-size: 44px; margin-bottom: 10px; }
+    .goal-box { background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+    .goal-box .emoji { font-size: 28px; }
+    .goal-info { flex: 1; }
+    .goal-info h4 { font-size: 13px; margin-bottom: 4px; color: #92400e; }
+    .goal-bar { height: 7px; background: rgba(0,0,0,0.1); border-radius: 6px; overflow: hidden; }
+    .goal-fill { height: 100%; background: #f59e0b; border-radius: 6px; }
+    .goal-amount { font-size: 13px; font-weight: 700; color: #92400e; }
+    .login-box { background: white; border-radius: 24px; padding: 28px 22px; width: 100%; max-width: 360px; box-shadow: 0 16px 40px rgba(0,0,0,0.12); text-align: center; }
+    body.theme-scuro .login-box { background: #1e293b; }
+
+    /* GAME OVERLAY */
+    .game-overlay {
+      position: fixed; inset: 0; background: #0f172a; z-index: 400;
+      display: none; flex-direction: column; align-items: center; justify-content: flex-start;
+      padding: 12px; overflow: auto;
+    }
+    .game-overlay.show { display: flex; }
+    .game-topbar {
+      width: 100%; max-width: 420px; display: flex; justify-content: space-between;
+      align-items: center; padding: 8px 4px 12px; color: white; flex-shrink: 0;
+    }
+    .game-topbar .score { font-size: 18px; font-weight: 700; }
+    .game-topbar button {
+      background: #334155; color: white; border: none; padding: 8px 14px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .game-canvas-wrap {
+      background: #1e293b; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); flex-shrink: 0;
+    }
+    canvas#snakeCanvas, canvas#blockCanvas { display: block; touch-action: none; }
+    .game-controls {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; flex-shrink: 0;
+    }
+    .ctrl-row { display: flex; gap: 6px; }
+    .ctrl-btn {
+      width: 76px; height: 60px; background: #334155; color: white; border: none;
+      border-radius: 16px; font-size: 26px; cursor: pointer; user-select: none;
+      -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .ctrl-btn:active { background: #475569; }
+    .game-over-box {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.8);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      color: white; text-align: center; padding: 20px; z-index: 10;
+    }
+    .game-over-box.show { display: flex; }
+    .game-over-box h2 { font-size: 28px; margin-bottom: 8px; }
+    .game-over-box p { font-size: 16px; margin-bottom: 20px; color: #94a3b8; }
+    .game-over-box button {
+      background: #22c55e; color: white; border: none; padding: 12px 28px;
+      border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin: 6px;
+    }
+    .bb-pieces { display: flex; gap: 12px; justify-content: center; margin-top: 12px; flex-wrap: wrap; flex-shrink: 0; }
+    .bb-piece {
+      background: #1e293b; border-radius: 10px; padding: 8px; cursor: pointer;
+      border: 3px solid #334155;
+    }
+    .bb-piece.selected { border-color: #22c55e; }
+    .bb-piece canvas { display: block; pointer-events: none; }
+    .bb-hint { color: #94a3b8; font-size: 12px; text-align: center; margin-top: 8px; }
+
+    /* ===== CALENDARIO ===== */
+    .cal-wrap { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); margin-bottom: 14px; }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+    .cal-header h2 { font-size: 17px; font-weight: 800; flex: 1; text-align: center; }
+    .cal-nav-btn {
+      width: 40px; height: 40px; border-radius: 12px; border: none; background: var(--bg);
+      color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .cal-nav-btn:active { opacity: 0.7; }
+    .cal-today-btn {
+      border: none; background: transparent; color: var(--primary); font-size: 12px;
+      font-weight: 700; cursor: pointer; padding: 4px 8px;
+    }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 6px; }
+    .cal-weekday { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+    .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell {
+      aspect-ratio: 1; border-radius: 14px; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; position: relative;
+      -webkit-tap-highlight-color: transparent; padding: 0; min-height: 40px;
+    }
+    .cal-cell:disabled { opacity: 0.25; cursor: default; }
+    .cal-cell .num { line-height: 1; }
+    .cal-cell .dot {
+      width: 5px; height: 5px; border-radius: 50%; background: #f59e0b; margin-top: 3px;
+    }
+    .cal-cell.is-today { box-shadow: inset 0 0 0 2px var(--primary); }
+    .cal-cell.is-selected {
+      background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(34,197,94,0.35);
+    }
+    .cal-cell.is-selected .dot { background: #fff; }
+    .cal-cell.has-items:not(.is-selected) { background: #fef3c7; }
+    body.theme-scuro .cal-cell.has-items:not(.is-selected) { background: #422006; }
+    body.theme-scuro .cal-nav-btn { background: #334155; color: #f1f5f9; }
+
+    .cal-summary {
+      margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg);
+      font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+    }
+    .cal-summary strong { color: var(--text); font-size: 15px; }
+
+    .cal-day-panel {
+      background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .cal-day-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .cal-day-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+    .plan-card {
+      display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px;
+      background: var(--bg); margin-bottom: 8px;
+    }
+    .plan-card .ico {
+      width: 42px; height: 42px; border-radius: 12px; background: #fef3c7;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    body.theme-scuro .plan-card .ico { background: #422006; }
+    .plan-card .meta { flex: 1; min-width: 0; }
+    .plan-card .meta .cat { font-weight: 700; font-size: 14px; }
+    .plan-card .meta .note { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .plan-card .amt { font-weight: 800; color: #b45309; font-size: 15px; white-space: nowrap; }
+    .plan-card .del {
+      width: 34px; height: 34px; border: none; border-radius: 10px; background: #fee2e2;
+      color: #b91c1c; font-size: 14px; cursor: pointer; flex-shrink: 0;
+    }
+    body.theme-scuro .plan-card .del { background: #7f1d1d; color: #fecaca; }
+
+    .btn-plan {
+      width: 100%; margin-top: 10px; padding: 14px; border: none; border-radius: 14px;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-plan:disabled { opacity: 0.45; cursor: not-allowed; }
+    .plan-empty { text-align: center; padding: 18px 8px; color: var(--muted); font-size: 13px; }
+
+
+  </style>
+</head>
+<body class="theme-verde">
+
+<div id="onboarding">
+  <!-- WELCOME: scelta Accedi / Registrati -->
+  <div class="onboarding-card" id="welcome-card">
+    <div class="logo">💰</div>
+    <h1>Gestione Soldi</h1>
+    <p>Impara a risparmiare e vinci premi!</p>
+    <button class="btn-primary" type="button" onclick="showLoginForm()">Accedi</button>
+    <button class="btn-primary" type="button" onclick="showRegisterForm()" style="background:transparent;color:var(--primary-dark);border:2px solid var(--primary);margin-top:10px;">Registrati</button>
+    <p id="welcome-hint" style="text-align:center;font-size:12px;color:var(--muted);margin-top:16px;display:none;"></p><p style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;line-height:1.4;">iPhone: dopo la registrazione usa <strong>Salva su File</strong>. Poi apri sempre quel file.</p>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="login-box" id="login-card" style="display:none;">
+    <div class="logo">💰</div>
+    <h1 style="font-size:20px;margin-bottom:6px;">Accedi</h1>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:18px;" id="login-greeting">Inserisci la password</p>
+    <div class="form-group" style="text-align:left;"><label>Password</label><input type="password" id="login-password" placeholder="La tua password" /></div>
+    <button class="btn-primary" type="button" onclick="doLogin()">Entra</button>
+    <button class="btn-primary" type="button" onclick="triggerImportAccount()" style="background:#3b82f6;margin-top:10px;">📂 Importa account da file</button>
+    <button class="btn-primary" type="button" onclick="backToWelcome()" style="background:#94a3b8;margin-top:10px;">Indietro</button>
+    <button type="button" onclick="showRegisterForm()" style="background:none;border:none;color:var(--primary);font-size:13px;font-weight:600;margin-top:14px;cursor:pointer;width:100%;">Non hai un account? Registrati</button>
+    <p style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.4;">Se dice “nessun account”, usa <strong>Importa account da file</strong> con il file scaricato alla registrazione.</p>
+  </div>
+
+  <!-- REGISTRAZIONE -->
+  <div class="onboarding-card" id="reg-card" style="display:none;">
+    <div class="logo">💰</div>
+    <h1>Crea account</h1>
+    <p>Compila i campi per iniziare</p>
+    <div class="form-group"><label>Come ti chiami? *</label><input type="text" id="input-name" placeholder="Il tuo nome" maxlength="20" /></div>
+    <div class="form-group"><label>Quanti anni hai?</label><input type="number" id="input-age" placeholder="Età" min="6" max="18" /></div>
+    <div class="form-group"><label>Email *</label><input type="email" id="input-email" placeholder="tua@email.com" /></div>
+    <div class="form-group"><label>Crea una password * (min. 8 caratteri)</label><input type="password" id="input-password" placeholder="Minimo 8 caratteri" minlength="8" /></div>
+    <div class="form-group"><label>Ripeti password *</label><input type="password" id="input-password2" placeholder="Ripeti la password" /></div>
+    <div class="form-group"><label>Entrata fissa mensile (€)</label><input type="number" id="input-income" placeholder="es. 50" min="0" step="0.01" /></div>
+    <div class="form-group"><label>Uscita fissa mensile (€)</label><input type="number" id="input-expense" placeholder="es. 20" min="0" step="0.01" /></div>
+    <div class="form-group"><label>Obiettivo di risparmio (€)</label><input type="number" id="input-goal" placeholder="es. 100" min="1" step="1" /></div>
+    <div class="form-group">
+      <label>Scegli il tema</label>
+      <div class="theme-grid" id="theme-selector">
+        <div class="theme-option selected" data-theme="verde" onclick="pickTheme(this,'verde')"><div class="swatch" style="background:#22c55e"></div><span>Verde</span></div>
+        <div class="theme-option" data-theme="blu" onclick="pickTheme(this,'blu')"><div class="swatch" style="background:#3b82f6"></div><span>Blu</span></div>
+        <div class="theme-option" data-theme="viola" onclick="pickTheme(this,'viola')"><div class="swatch" style="background:#8b5cf6"></div><span>Viola</span></div>
+        <div class="theme-option" data-theme="arancio" onclick="pickTheme(this,'arancio')"><div class="swatch" style="background:#f97316"></div><span>Arancio</span></div>
+        <div class="theme-option" data-theme="rosa" onclick="pickTheme(this,'rosa')"><div class="swatch" style="background:#ec4899"></div><span>Rosa</span></div>
+        <div class="theme-option" data-theme="scuro" onclick="pickTheme(this,'scuro')"><div class="swatch" style="background:#1e293b"></div><span>Scuro</span></div>
+      </div>
+    </div>
+    <button class="btn-primary" type="button" onclick="startApp()">Crea account 🚀</button>
+    <button class="btn-primary" type="button" onclick="backToWelcome()" style="background:#94a3b8;margin-top:10px;">Indietro</button>
+    <button type="button" onclick="showLoginForm()" style="background:none;border:none;color:var(--primary);font-size:13px;font-weight:600;margin-top:14px;cursor:pointer;width:100%;">Hai già un account? Accedi</button>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div><div class="greeting">Ciao,</div><div class="name" id="user-name">Ragazzo</div></div>
+    <div class="stars-badge">⭐ <span id="stars-count">0</span></div>
+  </header>
+  <main id="main-content"></main>
+  <nav class="bottom">
+    <button class="active" data-screen="home" onclick="showScreen('home')"><span class="icon">🏠</span>Home</button>
+    <button data-screen="conti" onclick="showScreen('conti')"><span class="icon">💳</span>Conti</button>
+    <button data-screen="calendario" onclick="showScreen('calendario')"><span class="icon">📅</span>Calendario</button>
+    <button data-screen="giochi" onclick="showScreen('giochi')"><span class="icon">🎮</span>Giochi</button>
+    <button data-screen="impostazioni" onclick="showScreen('impostazioni')"><span class="icon">⚙️</span>Impostazioni</button>
+  </nav>
+</div>
+
+<div class="modal-overlay" id="modal-tx">
+  <div class="modal">
+    <div class="modal-header"><h2 id="modal-tx-title">Nuova entrata</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="calc-display" id="calc-display">0</div>
+    <div class="calc-grid" id="calc-grid">
+      <button type="button" class="calc-btn util" data-k="C">C</button>
+      <button type="button" class="calc-btn util" data-k="BS">⌫</button>
+      <button type="button" class="calc-btn op" data-k="/">÷</button>
+      <button type="button" class="calc-btn op" data-k="*">×</button>
+      <button type="button" class="calc-btn" data-k="7">7</button>
+      <button type="button" class="calc-btn" data-k="8">8</button>
+      <button type="button" class="calc-btn" data-k="9">9</button>
+      <button type="button" class="calc-btn op" data-k="-">−</button>
+      <button type="button" class="calc-btn" data-k="4">4</button>
+      <button type="button" class="calc-btn" data-k="5">5</button>
+      <button type="button" class="calc-btn" data-k="6">6</button>
+      <button type="button" class="calc-btn op" data-k="+">+</button>
+      <button type="button" class="calc-btn" data-k="1">1</button>
+      <button type="button" class="calc-btn" data-k="2">2</button>
+      <button type="button" class="calc-btn" data-k="3">3</button>
+      <button type="button" class="calc-btn util" data-k="00">00</button>
+      <button type="button" class="calc-btn" data-k=".">.</button>
+      <button type="button" class="calc-btn" data-k="0">0</button>
+      <button type="button" class="calc-btn equals" data-k="=" style="grid-column:span 2">=</button>
+    </div>
+    <div class="form-group">
+      <label>Categoria</label>
+      <div class="selected-cat-box" id="selected-cat" onclick="toggleCatList()">🛒 Seleziona categoria</div>
+      <div class="cat-list" id="cat-list"></div>
+    </div>
+    <button class="btn-primary" onclick="saveTransaction()">Salva movimento</button>
+  </div>
+</div>
+
+<div class="game-overlay" id="game-overlay">
+  <div class="game-topbar">
+    <div class="score" id="game-score">Punteggio: 0</div>
+    <button type="button" onclick="closeGame()">✕ Esci</button>
+  </div>
+  <div id="game-area"></div>
+  <div class="game-over-box" id="game-over-box">
+    <h2>Game Over!</h2>
+    <p id="game-over-score">Punteggio: 0</p>
+    <button type="button" onclick="restartCurrentGame()">Gioca ancora</button>
+    <button type="button" onclick="closeGame()" style="background:#475569">Esci</button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-plan">
+  <div class="modal">
+    <div class="modal-header"><h2>📅 Spesa prevista</h2><button type="button" class="close-btn" onclick="closePlanModal()">✕</button></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;font-weight:600;" id="plan-date-label">Giorno</p>
+    <div class="form-group"><label>Importo (€) *</label><input type="number" id="plan-amount" inputmode="decimal" placeholder="es. 12.50" min="0.01" step="0.01" /></div>
+    <div class="form-group"><label>Categoria *</label>
+      <select id="plan-category" style="width:100%;padding:12px 14px;border:2px solid #e2e8f0;border-radius:14px;font-size:15px;background:#fff;color:#1e293b;">
+        <option value="🍔|Cibo & Bevande">🍔 Cibo & Bevande</option>
+        <option value="🎮|Svago">🎮 Svago</option>
+        <option value="👕|Abbigliamento">👕 Abbigliamento</option>
+        <option value="📱|Tecnologia">📱 Tecnologia</option>
+        <option value="🚌|Trasporti">🚌 Trasporti</option>
+        <option value="🎀|Regali">🎀 Regali</option>
+        <option value="📦|Altro">📦 Altro</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Nota (opzionale)</label><input type="text" id="plan-note" placeholder="es. regalo compleanno" maxlength="50" /></div>
+    <button type="button" class="btn-primary" onclick="savePlannedExpense()">Salva spesa prevista</button>
+  </div>
+</div>
+
+<input type="file" id="import-account-file" accept=".json,application/json,text/plain,*/*" style="display:none" />
+<script type="application/json" id="embedded-backup-data"></script>
+<div class="toast" id="toast"></div>
+
+<script>
+var EMBEDDED_BACKUP = null;
+try {
+  var _embEl = document.getElementById('embedded-backup-data');
+  if (_embEl && _embEl.textContent && _embEl.textContent.trim()) {
+    EMBEDDED_BACKUP = JSON.parse(_embEl.textContent.trim());
+  }
+} catch (_eEmb) { EMBEDDED_BACKUP = null; }
+
+const STORAGE_KEYS = [
+  'gestioneSoldiRagazzi_v3',
+  'gestioneSoldiRagazzi_v3_backup',
+  'gestioneSoldiRagazzi_v2',
+  'gestioneSoldiRagazzi_v4',
+  'gsr_account'
+];
+const STORAGE_KEY = 'gestioneSoldiRagazzi_v3';
+
+let user = { name:'', age:0, email:'', password:'', fixedIncome:0, fixedExpense:0, goal:100, theme:'verde' };
+let transactions = [];
+let stars = 0;
+let claimedRewards = [];
+let plannedExpenses = [];
+let currentScreen = 'home';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calSelected = null;
+let txType = 'income';
+let calcValue = '0';
+let calcExpression = '';
+let selectedCategory = null;
+let pieChart = null;
+let selectedTheme = 'verde';
+let currentGame = null;
+let gameInterval = null;
+let accountLoaded = false;
+
+const categories = {
+  income: [
+    { id:'paghetta', name:'Paghetta', emoji:'💵' },
+    { id:'regalo', name:'Regalo', emoji:'🎁' },
+    { id:'lavoro', name:'Lavoretto', emoji:'🧹' },
+    { id:'altro-in', name:'Altro', emoji:'✨' }
+  ],
+  expense: [
+    { id:'cibo', name:'Cibo & Bevande', emoji:'🍔', sub:[{id:'merenda',name:'Merenda'},{id:'gelato',name:'Gelato'},{id:'bibite',name:'Bibite'},{id:'bar',name:'Bar'}] },
+    { id:'svago', name:'Svago', emoji:'🎮', sub:[{id:'giochi',name:'Giochi'},{id:'cinema',name:'Cinema'},{id:'uscite',name:'Uscite con amici'}] },
+    { id:'abbigliamento', name:'Abbigliamento', emoji:'👕', sub:[{id:'vestiti',name:'Vestiti'},{id:'scarpe',name:'Scarpe'}] },
+    { id:'tecnologia', name:'Tecnologia', emoji:'📱', sub:[{id:'app',name:'App / Giochi'},{id:'gadget',name:'Gadget'}] },
+    { id:'trasporti', name:'Trasporti', emoji:'🚌', sub:[{id:'bus',name:'Bus / Metro'},{id:'bici',name:'Bici'}] },
+    { id:'regali', name:'Regali', emoji:'🎀' },
+    { id:'altro-out', name:'Altro', emoji:'📦' }
+  ]
+};
+
+const rewards = [
+  { id:'bibita', name:'Bibita gratis', desc:'Una bibita gratis al bar 🥤', emoji:'🥤', starsNeeded:5 },
+  { id:'bpm', name:'Carta Banco BPM', desc:'Carta regalo da Banco BPM 💳', emoji:'💳', starsNeeded:10 },
+  { id:'netflix', name:'Netflix 1 mese', desc:'Abbonamento Netflix di 1 mese 🎬', emoji:'🎬', starsNeeded:15 }
+];
+
+function saveData() {
+  try {
+    var payload = {
+      user: user,
+      transactions: transactions,
+      stars: stars,
+      claimedRewards: claimedRewards,
+      plannedExpenses: plannedExpenses,
+      version: 4,
+      savedAt: Date.now()
+    };
+    var raw = JSON.stringify(payload);
+    localStorage.setItem(STORAGE_KEY, raw);
+    localStorage.setItem(STORAGE_KEY + '_backup', raw);
+    localStorage.setItem('gestioneSoldiRagazzi_v4', raw);
+    localStorage.setItem('gsr_account', JSON.stringify({
+      name: user.name,
+      email: user.email,
+      password: user.password,
+      theme: user.theme,
+      age: user.age,
+      goal: user.goal,
+      fixedIncome: user.fixedIncome,
+      fixedExpense: user.fixedExpense
+    }));
+    localStorage.setItem('gsr_last_backup_raw', raw);
+    localStorage.setItem('gsr_last_backup_at', String(Date.now()));
+
+    EMBEDDED_BACKUP = payload;
+    var emb = document.getElementById('embedded-backup-data');
+    if (emb) emb.textContent = raw;
+
+    try { idbSave(payload); } catch (eIdb) {}
+
+    accountLoaded = true;
+    return true;
+  } catch (e) {
+    console.error('Salvataggio fallito', e);
+    showToast('Errore salvataggio dati');
+    return false;
+  }
+}
+
+function idbSave(payload) {
+  if (!window.indexedDB) return;
+  var req = indexedDB.open('GestioneSoldiDB', 1);
+  req.onupgradeneeded = function(ev) {
+    var db = ev.target.result;
+    if (!db.objectStoreNames.contains('backup')) db.createObjectStore('backup');
+  };
+  req.onsuccess = function(ev) {
+    try {
+      var db = ev.target.result;
+      var tx = db.transaction('backup', 'readwrite');
+      tx.objectStore('backup').put(payload, 'main');
+    } catch (e) {}
+  };
+}
+
+function idbLoad(cb) {
+  if (!window.indexedDB) { cb(null); return; }
+  try {
+    var req = indexedDB.open('GestioneSoldiDB', 1);
+    req.onupgradeneeded = function(ev) {
+      var db = ev.target.result;
+      if (!db.objectStoreNames.contains('backup')) db.createObjectStore('backup');
+    };
+    req.onsuccess = function(ev) {
+      try {
+        var db = ev.target.result;
+        var tx = db.transaction('backup', 'readonly');
+        var g = tx.objectStore('backup').get('main');
+        g.onsuccess = function() { cb(g.result || null); };
+        g.onerror = function() { cb(null); };
+      } catch (e) { cb(null); }
+    };
+    req.onerror = function() { cb(null); };
+  } catch (e) { cb(null); }
+}
+
+function applyLoadedData(data) {
+  if (!data) return false;
+  if (data.user && data.user.name) {
+    user = data.user;
+    if (!user.password) return false;
+    transactions = Array.isArray(data.transactions) ? data.transactions : [];
+    stars = typeof data.stars === 'number' ? data.stars : 0;
+    claimedRewards = Array.isArray(data.claimedRewards) ? data.claimedRewards : [];
+    plannedExpenses = Array.isArray(data.plannedExpenses) ? data.plannedExpenses : [];
+    accountLoaded = true;
+    return true;
+  }
+  if (data.name && data.password) {
+    user = {
+      name: data.name,
+      age: data.age || 12,
+      email: data.email || '',
+      password: data.password,
+      fixedIncome: data.fixedIncome || 0,
+      fixedExpense: data.fixedExpense || 0,
+      goal: data.goal || 100,
+      theme: data.theme || 'verde'
+    };
+    accountLoaded = true;
+    return true;
+  }
+  return false;
+}
+
+function loadData() {
+  try {
+    if (EMBEDDED_BACKUP && applyLoadedData(EMBEDDED_BACKUP)) {
+      try { saveData(); } catch (e0) {}
+      return true;
+    }
+    for (var i = 0; i < STORAGE_KEYS.length; i++) {
+      var raw = localStorage.getItem(STORAGE_KEYS[i]);
+      if (!raw) continue;
+      try {
+        var data = JSON.parse(raw);
+        if (applyLoadedData(data)) {
+          try { saveData(); } catch (e2) {}
+          return true;
+        }
+      } catch (parseErr) {}
+    }
+    try {
+      var last = localStorage.getItem('gsr_last_backup_raw');
+      if (last) {
+        var d2 = JSON.parse(last);
+        if (applyLoadedData(d2)) return true;
+      }
+    } catch (e3) {}
+    return false;
+  } catch (e) {
+    console.error('Caricamento fallito', e);
+    return false;
+  }
+}
+
+function hasSavedAccount() {
+  if (accountLoaded && user && user.name && user.password) return true;
+  return loadData();
+}
+
+function buildBackupPayload() {
+  return {
+    user: user,
+    transactions: transactions,
+    stars: stars,
+    claimedRewards: claimedRewards,
+    plannedExpenses: plannedExpenses,
+    version: 4,
+    savedAt: Date.now(),
+    app: 'gestione-soldi-ragazzi'
+  };
+}
+
+/** Salva su iPhone: condivide un HTML completo con i dati dentro */
+function saveCompleteAppToFiles() {
+  if (!user || !user.name) {
+    showToast('Nessun account da salvare');
+    return;
+  }
+  try {
+    var payload = buildBackupPayload();
+    var rawPayload = JSON.stringify(payload);
+    var safeJson = rawPayload.replace(/</g, '\\u003c');
+
+    var src = document.documentElement.outerHTML;
+    if (/id="embedded-backup-data"/.test(src)) {
+      src = src.replace(
+        /<script type="application\/json" id="embedded-backup-data">[\s\S]*?<\/script>/,
+        '<script type="application/json" id="embedded-backup-data">' + safeJson + '<\/script>'
+      );
+    } else {
+      src = src.replace('</body>', '<script type="application/json" id="embedded-backup-data">' + safeJson + '<\/script></body>');
+    }
+    var full = '<!DOCTYPE html>\n' + src;
+    var safeName = String(user.name || 'account').replace(/[^a-zA-Z0-9_-]/g, '_');
+    var filename = 'GestioneSoldi-' + safeName + '.html';
+    var blob = new Blob([full], { type: 'text/html' });
+
+    if (navigator.share) {
+      try {
+        var file = new File([blob], filename, { type: 'text/html' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: 'Gestione Soldi',
+            text: 'App con i dati di ' + user.name
+          }).then(function() {
+            showToast('In Condividi scegli “Salva su File”');
+          }).catch(function(err) {
+            if (err && err.name === 'AbortError') return;
+            fallbackDownloadBlob(blob, filename);
+          });
+          return;
+        }
+      } catch (eShare) {}
+    }
+    fallbackDownloadBlob(blob, filename);
+  } catch (e) {
+    console.error(e);
+    showToast('Errore salvataggio file');
+  }
+}
+
+function fallbackDownloadBlob(blob, filename) {
+  try {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+    showToast('File salvato: ' + filename);
+  } catch (e) {
+    showToast('Impossibile salvare il file');
+  }
+}
+
+function downloadAccountBackup() {
+  try {
+    if (!user || !user.name) {
+      showToast('Nessun account da scaricare');
+      return false;
+    }
+    var payload = buildBackupPayload();
+    var raw = JSON.stringify(payload, null, 2);
+    var safeName = String(user.name || 'account').replace(/[^a-zA-Z0-9_-]/g, '_');
+    var filename = 'account-' + safeName + '-gestione-soldi.json';
+
+    // iOS / mobile: Web Share API con file se possibile
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (navigator.share) {
+      try {
+        var file = null;
+        try {
+          file = new File([raw], filename, { type: 'application/json' });
+        } catch (eFile) { file = null; }
+
+        var sharePromise;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          sharePromise = navigator.share({
+            files: [file],
+            title: 'Backup Gestione Soldi',
+            text: 'Backup account ' + user.name
+          });
+        } else {
+          // condividi almeno il testo JSON
+          sharePromise = navigator.share({
+            title: 'Backup Gestione Soldi',
+            text: raw
+          });
+        }
+        sharePromise.then(function(){
+          showToast('Condividi/salva il backup (File o Note)');
+        }).catch(function(err){
+          if (err && err.name === 'AbortError') return;
+          fallbackSaveBackup(raw, filename);
+        });
+        return true;
+      } catch (shareErr) {
+        console.warn(shareErr);
+      }
+    }
+
+    fallbackSaveBackup(raw, filename);
+    return true;
+  } catch (e) {
+    console.error(e);
+    showToast('Errore creazione backup');
+    return false;
+  }
+}
+
+function fallbackSaveBackup(raw, filename) {
+  // Prova download classico
+  try {
+    var blob = new Blob([raw], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 1500);
+  } catch (e) {}
+
+  // Mostra modal con testo da copiare (affidabile su iOS)
+  showBackupModal(raw);
+}
+
+function showBackupModal(raw) {
+  var existing = document.getElementById('backup-modal');
+  if (existing) existing.remove();
+
+  var overlay = document.createElement('div');
+  overlay.id = 'backup-modal';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;display:flex;align-items:flex-end;justify-content:center;';
+  overlay.innerHTML =
+    '<div style="background:var(--card,#fff);color:var(--text,#111);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 16px 28px;max-height:80vh;overflow:auto;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+        '<h2 style="font-size:17px;margin:0;">Backup account</h2>' +
+        '<button type="button" onclick="document.getElementById(\'backup-modal\').remove()" style="border:none;background:#e2e8f0;border-radius:50%;width:34px;height:34px;font-size:16px;">✕</button>' +
+      '</div>' +
+      '<p style="font-size:13px;color:#64748b;margin-bottom:10px;line-height:1.4;">Su iPhone: tocca <strong>Copia</strong>, poi incolla in Note o File. Per rientrare usa <strong>Importa</strong> e seleziona il testo salvato come file .json, oppure usa Condividi.</p>' +
+      '<textarea id="backup-text" readonly style="width:100%;height:160px;font-size:11px;padding:10px;border-radius:12px;border:1px solid #e2e8f0;font-family:monospace;">' +
+        raw.replace(/</g,'&lt;') +
+      '</textarea>' +
+      '<button type="button" class="btn-primary" style="margin-top:12px;" onclick="copyBackupText()">Copia backup</button>' +
+      '<button type="button" class="btn-primary" style="margin-top:8px;background:#94a3b8;" onclick="document.getElementById(\'backup-modal\').remove()">Chiudi</button>' +
+    '</div>';
+  document.body.appendChild(overlay);
+}
+
+function copyBackupText() {
+  var ta = document.getElementById('backup-text');
+  if (!ta) return;
+  ta.focus();
+  ta.select();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function(){
+        showToast('Backup copiato negli appunti');
+      }).catch(function(){
+        document.execCommand('copy');
+        showToast('Backup copiato');
+      });
+    } else {
+      document.execCommand('copy');
+      showToast('Backup copiato');
+    }
+  } catch (e) {
+    showToast('Seleziona il testo e copia manualmente');
+  }
+}
+
+function triggerImportAccount() {
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  // Su iOS offri anche "Incolla backup"
+  if (isIOS) {
+    openImportChooser();
+    return;
+  }
+
+  openFileImport();
+}
+
+function openImportChooser() {
+  var existing = document.getElementById('import-chooser');
+  if (existing) existing.remove();
+  var overlay = document.createElement('div');
+  overlay.id = 'import-chooser';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;display:flex;align-items:flex-end;justify-content:center;';
+  overlay.innerHTML =
+    '<div style="background:var(--card,#fff);color:var(--text,#111);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 16px 28px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">' +
+        '<h2 style="font-size:17px;margin:0;">Importa account</h2>' +
+        '<button type="button" onclick="document.getElementById(\'import-chooser\').remove()" style="border:none;background:#e2e8f0;border-radius:50%;width:34px;height:34px;">✕</button>' +
+      '</div>' +
+      '<p style="font-size:13px;color:#64748b;margin-bottom:14px;line-height:1.45;">Su iPhone puoi importare in due modi:</p>' +
+      '<button type="button" class="btn-primary" onclick="document.getElementById(\'import-chooser\').remove();openFileImport()">📂 Scegli file .json</button>' +
+      '<button type="button" class="btn-primary" style="margin-top:10px;background:#0ea5e9;" onclick="document.getElementById(\'import-chooser\').remove();openPasteImport()">📋 Incolla testo backup</button>' +
+      '<button type="button" class="btn-primary" style="margin-top:10px;background:#94a3b8;" onclick="document.getElementById(\'import-chooser\').remove()">Annulla</button>' +
+    '</div>';
+  document.body.appendChild(overlay);
+}
+
+function openPasteImport() {
+  var existing = document.getElementById('paste-import-modal');
+  if (existing) existing.remove();
+  var overlay = document.createElement('div');
+  overlay.id = 'paste-import-modal';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;display:flex;align-items:flex-end;justify-content:center;';
+  overlay.innerHTML =
+    '<div style="background:var(--card,#fff);color:var(--text,#111);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 16px 28px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+        '<h2 style="font-size:17px;margin:0;">Incolla backup</h2>' +
+        '<button type="button" onclick="document.getElementById(\'paste-import-modal\').remove()" style="border:none;background:#e2e8f0;border-radius:50%;width:34px;height:34px;">✕</button>' +
+      '</div>' +
+      '<p style="font-size:13px;color:#64748b;margin-bottom:10px;">Incolla qui il testo JSON del backup (copiato da Note o da Condividi).</p>' +
+      '<textarea id="paste-backup-text" placeholder="{ ... }" style="width:100%;height:160px;font-size:12px;padding:10px;border-radius:12px;border:1px solid #e2e8f0;font-family:monospace;"></textarea>' +
+      '<button type="button" class="btn-primary" style="margin-top:12px;" onclick="importFromPastedText()">Importa</button>' +
+    '</div>';
+  document.body.appendChild(overlay);
+  setTimeout(function(){
+    var ta = document.getElementById('paste-backup-text');
+    if (ta) ta.focus();
+  }, 200);
+}
+
+function importFromPastedText() {
+  var ta = document.getElementById('paste-backup-text');
+  if (!ta) return;
+  var text = ta.value.trim();
+  if (!text) { showToast('Incolla il testo del backup'); return; }
+  try {
+    var data = JSON.parse(text);
+    if (!applyLoadedData(data)) {
+      showToast('Testo non valido: account non riconosciuto');
+      return;
+    }
+    saveData();
+    showToast('Account importato: ' + user.name);
+    var modal = document.getElementById('paste-import-modal');
+    if (modal) modal.remove();
+    afterImportSuccess();
+  } catch (e) {
+    showToast('JSON non valido');
+  }
+}
+
+function afterImportSuccess() {
+  var loginCard = document.getElementById('login-card');
+  if (loginCard && loginCard.style.display !== 'none' && loginCard.style.display !== '') {
+    document.getElementById('login-greeting').textContent = 'Ciao ' + user.name + '!';
+    applyTheme(user.theme || 'verde');
+    document.getElementById('onboarding').className = 'theme-' + (user.theme || 'verde');
+    document.getElementById('login-password').value = '';
+    setTimeout(function(){ document.getElementById('login-password').focus(); }, 100);
+  }
+  if (document.getElementById('app') && document.getElementById('app').style.display === 'flex') {
+    document.getElementById('user-name').textContent = user.name;
+    document.getElementById('stars-count').textContent = stars;
+    applyTheme(user.theme || 'verde');
+    if (currentScreen === 'impostazioni') showScreen('impostazioni');
+  }
+}
+
+function openFileImport() {
+  var input = document.getElementById('import-account-file');
+  if (!input) {
+    showToast('Input file non trovato');
+    return;
+  }
+  input.setAttribute('accept', '.json,application/json,text/plain,*/*');
+  input.onchange = function() {
+    var file = input.files && input.files[0];
+    if (!file) {
+      showToast('Nessun file selezionato');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function() { showToast('Errore lettura file'); };
+    reader.onload = function() {
+      try {
+        var text = reader.result;
+        if (typeof text !== 'string') { showToast('File non leggibile'); return; }
+        var data = JSON.parse(text);
+        if (!applyLoadedData(data)) {
+          showToast('File non valido: account non riconosciuto');
+          return;
+        }
+        saveData();
+        showToast('Account importato: ' + user.name);
+        afterImportSuccess();
+      } catch (err) {
+        console.error(err);
+        showToast('File non valido (serve il JSON di backup)');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.value = '';
+  input.click();
+}
+
+
+function pickTheme(el, theme) {
+  document.querySelectorAll('#theme-selector .theme-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTheme = theme;
+  document.body.className = 'theme-' + theme;
+  document.getElementById('onboarding').className = 'theme-' + theme;
+}
+
+function applyTheme(theme) {
+  document.body.className = 'theme-' + theme;
+  user.theme = theme;
+}
+
+function startApp() {
+  const name = document.getElementById('input-name').value.trim();
+  const age = parseInt(document.getElementById('input-age').value) || 12;
+  const email = document.getElementById('input-email').value.trim();
+  const pass = document.getElementById('input-password').value;
+  const pass2 = document.getElementById('input-password2').value;
+  const income = parseFloat(document.getElementById('input-income').value) || 0;
+  const expense = parseFloat(document.getElementById('input-expense').value) || 0;
+  const goal = parseFloat(document.getElementById('input-goal').value) || 100;
+
+  if (!name) { showToast('Inserisci il tuo nome!'); return; }
+  if (!email || email.trim().length < 3) { showToast('Inserisci una email (anche di fantasia)'); return; }
+  if (!pass || pass.length < 8) { showToast('Password minimo 8 caratteri!'); return; }
+  if (pass !== pass2) { showToast('Le password non coincidono!'); return; }
+
+  // Se esiste già un account, chiedi conferma
+  try {
+    var existing = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY + '_backup');
+    if (existing) {
+      var ok = confirm('Esiste già un account salvato. Vuoi sostituirlo con questo nuovo? I dati vecchi verranno cancellati.');
+      if (!ok) return;
+    }
+  } catch (e) {}
+
+  user = {
+    name: name,
+    age: age,
+    email: email,
+    password: pass,
+    fixedIncome: income,
+    fixedExpense: expense,
+    goal: goal,
+    theme: selectedTheme
+  };
+  applyTheme(selectedTheme);
+  document.getElementById('user-name').textContent = name;
+
+  transactions = [];
+  if (income > 0) {
+    transactions.push({ id: Date.now(), type: 'income', amount: income, category: 'Paghetta', emoji: '💵', date: new Date().toISOString() });
+  }
+  if (expense > 0) {
+    transactions.push({ id: Date.now() + 1, type: 'expense', amount: expense, category: 'Uscite fisse', emoji: '📦', date: new Date().toISOString() });
+  }
+
+  stars = 3;
+  claimedRewards = [];
+  plannedExpenses = [];
+  updateStarsFromBalance();
+  var ok = saveData();
+
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  showScreen('home');
+  if (ok) {
+    showToast('Account creato! Scarico il file di backup...');
+    setTimeout(function(){ saveCompleteAppToFiles(); }, 500);
+  } else {
+    showToast('Salvataggio locale fallito: scarico comunque il backup');
+    setTimeout(function(){ saveCompleteAppToFiles(); }, 500);
+  }
+}
+
+function doLogin() {
+  // prova a ricaricare i dati prima del controllo password
+  hasSavedAccount();
+
+  const pass = document.getElementById('login-password').value;
+  if (!pass) { showToast('Inserisci la password'); return; }
+
+  if (!user || !user.name || !user.password) {
+    showToast('Nessun account salvato in questo browser. Registrati oppure apri lo stesso file di prima.');
+    return;
+  }
+  if (pass !== user.password) { showToast('Password sbagliata!'); return; }
+
+  applyTheme(user.theme || 'verde');
+  document.getElementById('user-name').textContent = user.name;
+  document.getElementById('stars-count').textContent = stars;
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  showScreen('home');
+  showToast('Accesso effettuato!');
+}
+
+function forceNewReg() {
+  if (confirm('Cancellare tutti i dati e creare un nuovo account?')) {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY + '_backup');
+    } catch(e) {}
+    location.reload();
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  bindCalcButtons();
+
+  var hasData = loadData();
+  if (!hasData) {
+    idbLoad(function(data) {
+      if (!data) return;
+      if (applyLoadedData(data)) {
+        try { saveData(); } catch (e) {}
+        var hint = document.getElementById('welcome-hint');
+        if (hint && user && user.name) {
+          hint.style.display = 'block';
+          hint.textContent = 'Account trovato: ' + user.name + ' — premi Accedi';
+          document.getElementById('login-greeting').textContent = 'Ciao ' + user.name + '!';
+          applyTheme(user.theme || 'verde');
+        }
+      }
+    });
+  }
+
+  document.getElementById('welcome-card').style.display = 'block';
+  document.getElementById('login-card').style.display = 'none';
+  document.getElementById('reg-card').style.display = 'none';
+
+  var hint = document.getElementById('welcome-hint');
+  if (hasData && user && user.name) {
+    applyTheme(user.theme || 'verde');
+    document.getElementById('onboarding').className = 'theme-' + (user.theme || 'verde');
+    hint.style.display = 'block';
+    hint.textContent = 'Account trovato: ' + user.name + ' — premi Accedi';
+    document.getElementById('login-greeting').textContent = 'Ciao ' + user.name + '!';
+  } else {
+    hint.style.display = 'block';
+    hint.textContent = 'Prima volta? Premi Registrati. Hai già un account? Premi Accedi.';
+  }
+});
+
+function hideAllAuthCards() {
+  document.getElementById('welcome-card').style.display = 'none';
+  document.getElementById('login-card').style.display = 'none';
+  document.getElementById('reg-card').style.display = 'none';
+}
+function backToWelcome() {
+  hideAllAuthCards();
+  document.getElementById('welcome-card').style.display = 'block';
+  var hasData = !!(user && user.name && user.password);
+  var hint = document.getElementById('welcome-hint');
+  if (hasData) {
+    hint.style.display = 'block';
+    hint.textContent = 'Account trovato: ' + user.name + ' — premi Accedi';
+  } else {
+    hint.style.display = 'none';
+  }
+}
+function showLoginForm() {
+  var found = hasSavedAccount();
+  hideAllAuthCards();
+  document.getElementById('login-card').style.display = 'block';
+
+  if (found && user && user.name) {
+    document.getElementById('login-greeting').textContent = 'Ciao ' + user.name + '!';
+    applyTheme(user.theme || 'verde');
+    document.getElementById('onboarding').className = 'theme-' + (user.theme || 'verde');
+  } else {
+    document.getElementById('login-greeting').textContent = 'Inserisci la password del tuo account';
+    // non forzare registrazione: lascia provare, poi messaggio chiaro
+  }
+  document.getElementById('login-password').value = '';
+  setTimeout(function(){ document.getElementById('login-password').focus(); }, 150);
+}
+
+function showRegisterForm() {
+  hideAllAuthCards();
+  document.getElementById('reg-card').style.display = 'block';
+}
+
+function showScreen(screen) {
+  currentScreen = screen;
+  document.querySelectorAll('nav.bottom button').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.screen === screen);
+  });
+  const main = document.getElementById('main-content');
+  if (screen === 'home') renderHome(main);
+  else if (screen === 'conti') renderConti(main);
+  else if (screen === 'calendario') renderCalendario(main);
+  else if (screen === 'giochi') renderGiochi(main);
+  else if (screen === 'impostazioni') renderImpostazioni(main);
+}
+
+function renderHome(container) {
+  const balance = getBalance();
+  const saved = Math.max(0, balance);
+  const goalPct = Math.min(100, (saved / user.goal) * 100);
+  container.innerHTML =
+    '<div class="goal-box">' +
+      '<div class="emoji">🎯</div>' +
+      '<div class="goal-info"><h4>Obiettivo: ' + user.goal.toFixed(0) + ' €</h4><div class="goal-bar"><div class="goal-fill" style="width:' + goalPct + '%"></div></div></div>' +
+      '<div class="goal-amount">' + saved.toFixed(0) + ' €</div>' +
+    '</div>' +
+    '<div class="pie-container">' +
+      '<div class="pie-wrapper">' +
+        '<canvas id="pie-chart" width="210" height="210"></canvas>' +
+        '<div class="pie-center"><div class="balance">' + balance.toFixed(2) + ' €</div><div class="label">Saldo</div></div>' +
+      '</div>' +
+      '<div class="action-buttons">' +
+        '<button class="btn-circle btn-minus" onclick="openTxModal(\'expense\')">−</button>' +
+        '<button class="btn-circle btn-plus" onclick="openTxModal(\'income\')">+</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="section-title">Movimenti recenti <span style="font-size:12px;color:var(--muted);font-weight:500">' + transactions.length + '</span></div>' +
+    '<div id="tx-list"></div>';
+  renderTransactions();
+  setTimeout(drawPieChart, 80);
+}
+
+function renderTransactions() {
+  const list = document.getElementById('tx-list');
+  if (!list) return;
+  if (transactions.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="emoji">📝</div><p>Nessun movimento.<br>Premi + o − per iniziare!</p></div>';
+    return;
+  }
+  const sorted = transactions.slice().sort(function(a,b){ return new Date(b.date) - new Date(a.date); });
+  list.innerHTML = sorted.map(function(tx) {
+    const isIn = tx.type === 'income';
+    const d = new Date(tx.date);
+    const dateStr = d.toLocaleDateString('it-IT', { day:'numeric', month:'short' });
+    return '<div class="tx-item">' +
+      '<div class="tx-icon" style="background:' + (isIn?'#dcfce7':'#fee2e2') + '">' + (tx.emoji||'📦') + '</div>' +
+      '<div class="tx-info"><div class="cat">' + tx.category + '</div><div class="date">' + dateStr + '</div></div>' +
+      '<div class="tx-amount ' + (isIn?'positive':'negative') + '">' + (isIn?'+':'−') + tx.amount.toFixed(2) + ' €</div>' +
+    '</div>';
+  }).join('');
+}
+
+function drawPieChart() {
+  const canvas = document.getElementById('pie-chart');
+  if (!canvas || typeof Chart === 'undefined') return;
+  if (pieChart) { try { pieChart.destroy(); } catch(e){} pieChart = null; }
+
+  const incomeTotal = transactions.filter(function(t){ return t.type==='income'; }).reduce(function(s,t){ return s+t.amount; }, 0);
+  const expenseByCat = {};
+  transactions.filter(function(t){ return t.type==='expense'; }).forEach(function(t) {
+    expenseByCat[t.category] = (expenseByCat[t.category]||0) + t.amount;
+  });
+
+  let labels = [], data = [], colors = [];
+  if (incomeTotal > 0 || Object.keys(expenseByCat).length > 0) {
+    labels.push('Entrate'); data.push(Math.max(incomeTotal, 0.01)); colors.push('#22c55e');
+    const palette = ['#ef4444','#f97316','#8b5cf6','#3b82f6','#ec4899','#14b8a6','#eab308'];
+    let i = 0;
+    for (const cat in expenseByCat) {
+      labels.push(cat); data.push(expenseByCat[cat]); colors.push(palette[i++ % palette.length]);
+    }
+  } else {
+    labels = ['Nessun dato']; data = [1]; colors = ['#e2e8f0'];
+  }
+
+  pieChart = new Chart(canvas, {
+    type: 'doughnut',
+    data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 0, hoverOffset: 4 }] },
+    options: {
+      cutout: '68%', responsive: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(c){ return c.label + ': ' + Number(c.raw).toFixed(2) + ' €'; } } } },
+      animation: { duration: 600 }
+    }
+  });
+}
+
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function dateKey(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+function parseKey(key) {
+  var p = key.split('-');
+  return { y: +p[0], m: +p[1] - 1, d: +p[2] };
+}
+function formatIT(key) {
+  var p = parseKey(key);
+  var d = new Date(p.y, p.m, p.d);
+  return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+function todayKey() {
+  var n = new Date();
+  return dateKey(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function plansFor(key) {
+  return plannedExpenses.filter(function(p) { return p.date === key; });
+}
+function monthTotal(y, m) {
+  var prefix = y + '-' + pad2(m + 1) + '-';
+  var tot = 0;
+  plannedExpenses.forEach(function(p) {
+    if (p.date.indexOf(prefix) === 0) tot += Number(p.amount) || 0;
+  });
+  return tot;
+}
+
+function renderCalendario(container) {
+  var tk = todayKey();
+  if (!calSelected) calSelected = tk;
+
+  // Keep selected day in view when month changes
+  var sel = parseKey(calSelected);
+  if (sel.y !== calYear || sel.m !== calMonth) {
+    // don't force change selected when browsing months
+  }
+
+  var monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  var dow = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+
+  var first = new Date(calYear, calMonth, 1);
+  var start = first.getDay() - 1;
+  if (start < 0) start = 6;
+  var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  var weekdays = '';
+  for (var i = 0; i < 7; i++) weekdays += '<div class="cal-weekday">' + dow[i] + '</div>';
+
+  var cells = '';
+  for (var e = 0; e < start; e++) {
+    cells += '<button type="button" class="cal-cell" disabled></button>';
+  }
+  for (var d = 1; d <= daysInMonth; d++) {
+    var key = dateKey(calYear, calMonth, d);
+    var items = plansFor(key);
+    var cls = 'cal-cell';
+    if (key === tk) cls += ' is-today';
+    if (key === calSelected) cls += ' is-selected';
+    if (items.length) cls += ' has-items';
+    cells += '<button type="button" class="' + cls + '" data-key="' + key + '" onclick="selectCalDay(\'' + key + '\')">' +
+      '<span class="num">' + d + '</span>' +
+      (items.length ? '<span class="dot"></span>' : '') +
+    '</button>';
+  }
+
+  var dayItems = plansFor(calSelected);
+  var daySum = dayItems.reduce(function(s, p) { return s + (Number(p.amount) || 0); }, 0);
+  var mTot = monthTotal(calYear, calMonth);
+  var canAdd = calSelected >= tk;
+
+  var listHtml = '';
+  if (!dayItems.length) {
+    listHtml = '<div class="plan-empty">Nessuna spesa prevista per questo giorno.<br>Tocca il pulsante sotto per aggiungerne una.</div>';
+  } else {
+    listHtml = dayItems.map(function(p) {
+      return '<div class="plan-card">' +
+        '<div class="ico">' + (p.emoji || '📦') + '</div>' +
+        '<div class="meta"><div class="cat">' + escapeHtml(p.category) + '</div>' +
+          (p.note ? '<div class="note">' + escapeHtml(p.note) + '</div>' : '') +
+        '</div>' +
+        '<div class="amt">' + Number(p.amount).toFixed(2) + ' €</div>' +
+        '<button type="button" class="del" onclick="deletePlanned(\'' + p.id + '\')" aria-label="Elimina">🗑</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  container.innerHTML =
+    '<div class="cal-wrap">' +
+      '<div class="cal-header">' +
+        '<button type="button" class="cal-nav-btn" onclick="calPrevMonth()" aria-label="Mese precedente">‹</button>' +
+        '<div style="flex:1;text-align:center">' +
+          '<h2 style="margin:0">' + monthNames[calMonth] + ' ' + calYear + '</h2>' +
+          '<button type="button" class="cal-today-btn" onclick="calGoToday()">Oggi</button>' +
+        '</div>' +
+        '<button type="button" class="cal-nav-btn" onclick="calNextMonth()" aria-label="Mese successivo">›</button>' +
+      '</div>' +
+      '<div class="cal-weekdays">' + weekdays + '</div>' +
+      '<div class="cal-days">' + cells + '</div>' +
+      '<div class="cal-summary"><span>Totale mese</span><strong>' + mTot.toFixed(2) + ' €</strong></div>' +
+    '</div>' +
+    '<div class="cal-day-panel">' +
+      '<div class="cal-day-title">' + formatIT(calSelected) + '</div>' +
+      '<div class="cal-day-sub">' + (dayItems.length ? (dayItems.length + ' spese · totale ' + daySum.toFixed(2) + ' €') : 'Nessuna spesa segnata') + '</div>' +
+      listHtml +
+      '<button type="button" class="btn-plan" ' + (canAdd ? 'onclick="openPlanModal()"' : 'disabled') + '>' +
+        (canAdd ? '+ Segna una spesa prevista' : 'Giorno passato — non modificabile') +
+      '</button>' +
+    '</div>';
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function calPrevMonth() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  showScreen('calendario');
+}
+function calNextMonth() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  showScreen('calendario');
+}
+function calGoToday() {
+  var n = new Date();
+  calYear = n.getFullYear();
+  calMonth = n.getMonth();
+  calSelected = todayKey();
+  showScreen('calendario');
+}
+function selectCalDay(key) {
+  calSelected = key;
+  var p = parseKey(key);
+  calYear = p.y;
+  calMonth = p.m;
+  showScreen('calendario');
+}
+
+function openPlanModal() {
+  if (!calSelected || calSelected < todayKey()) {
+    showToast('Puoi segnare spese solo da oggi in poi');
+    return;
+  }
+  document.getElementById('plan-date-label').textContent = formatIT(calSelected);
+  document.getElementById('plan-amount').value = '';
+  document.getElementById('plan-note').value = '';
+  document.getElementById('plan-category').selectedIndex = 0;
+  document.getElementById('modal-plan').classList.add('show');
+  setTimeout(function(){ document.getElementById('plan-amount').focus(); }, 200);
+}
+function closePlanModal() {
+  document.getElementById('modal-plan').classList.remove('show');
+}
+function savePlannedExpense() {
+  var amount = parseFloat(document.getElementById('plan-amount').value);
+  if (isNaN(amount) || amount <= 0) { showToast('Inserisci un importo valido!'); return; }
+  if (!calSelected || calSelected < todayKey()) { showToast('Giorno non valido'); return; }
+  var catVal = document.getElementById('plan-category').value.split('|');
+  var note = document.getElementById('plan-note').value.trim();
+  plannedExpenses.push({
+    id: 'p' + Date.now() + Math.floor(Math.random() * 1000),
+    date: calSelected,
+    amount: amount,
+    emoji: catVal[0],
+    category: catVal[1],
+    note: note
+  });
+  saveData();
+  closePlanModal();
+  showToast('Spesa prevista salvata 📅');
+  showScreen('calendario');
+}
+function deletePlanned(id) {
+  plannedExpenses = plannedExpenses.filter(function(p) { return p.id !== id; });
+  saveData();
+  showToast('Spesa eliminata');
+  showScreen('calendario');
+}
+
+function renderConti(container) {
+  const balance = getBalance();
+  container.innerHTML =
+    '<div class="section-title">I tuoi conti</div>' +
+    '<div class="account-card"><div class="account-icon">🐷</div><div class="account-info"><h3>Salvadanaio</h3><p>Conto principale</p></div><div class="account-balance">' + balance.toFixed(2) + ' €</div></div>' +
+    '<div class="account-card"><div class="account-icon" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)">🎁</div><div class="account-info"><h3>Obiettivo</h3><p>Risparmio per il goal</p></div><div class="account-balance">' + Math.max(0,balance).toFixed(2) + ' €</div></div>' +
+    '<div class="account-card" style="opacity:0.55"><div class="account-icon" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe)">🔗</div><div class="account-info"><h3>Collega un conto</h3><p>Prossimamente...</p></div></div>';
+}
+
+function renderGiochi(container) {
+  const balance = Math.max(0, getBalance());
+  const nextAt = 4 - (balance % 4);
+  const pct = ((balance % 4) / 4) * 100;
+
+  let rewardsHtml = '';
+  rewards.forEach(function(r) {
+    const unlocked = stars >= r.starsNeeded;
+    const claimed = claimedRewards.indexOf(r.id) !== -1;
+    rewardsHtml +=
+      '<div class="reward-card ' + (unlocked?'':'locked') + ' ' + (claimed?'claimed':'') + '">' +
+        (claimed ? '<div class="claimed-badge">✓ Riscattato</div>' : '') +
+        '<div class="reward-emoji">' + r.emoji + '</div>' +
+        '<div class="reward-info"><h4>' + r.name + '</h4><p>' + r.desc + '</p>' +
+        (unlocked && !claimed ? '<button class="claim-btn" onclick="event.stopPropagation();claimReward(\'' + r.id + '\')">Riscatta</button>' : '') +
+        '</div><div class="reward-stars">' + r.starsNeeded + ' ⭐</div></div>';
+  });
+
+  container.innerHTML =
+    '<div class="section-title">🎮 Mini Giochi</div>' +
+    '<div class="game-card" onclick="startSnake()">' +
+      '<div class="g-emoji">🐍</div><h4>Snake</h4><p>Mangia le mele e diventa più lungo!</p>' +
+      '<button class="play-btn" type="button">Gioca</button></div>' +
+    '<div class="game-card" onclick="startBlockBlast()">' +
+      '<div class="g-emoji">🧱</div><h4>Block Blast</h4><p>Piazza i blocchi e cancella le linee!</p>' +
+      '<button class="play-btn" type="button">Gioca</button></div>' +
+    '<div class="game-card" onclick="startHangman()">' +
+      '<div class="g-emoji">🪢</div><h4>Impiccato</h4><p>Indovina la parola prima di finire i tentativi!</p>' +
+      '<button class="play-btn" type="button">Gioca</button></div>' +
+    '<div class="progress-box" style="margin-top:20px">' +
+      '<h3>⭐ Le tue stelline: <strong>' + stars + '</strong></h3>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="progress-text">Ancora ' + nextAt.toFixed(0) + ' € per la prossima ⭐<br><small>Ogni 20 € = 5 stelline</small></div></div>' +
+    '<div class="section-title">🎁 Premi</div>' + rewardsHtml;
+}
+
+function claimReward(id) {
+  if (claimedRewards.indexOf(id) !== -1) return;
+  var r = rewards.find(function(x){ return x.id === id; });
+  if (!r || stars < r.starsNeeded) return;
+  stars = stars - r.starsNeeded;
+  if (stars < 0) stars = 0;
+  claimedRewards.push(id);
+  var el = document.getElementById('stars-count');
+  if (el) el.textContent = stars;
+  saveData();
+  showToast('🎉 Premio riscattato: ' + r.name + ' (−' + r.starsNeeded + ' ⭐)');
+  showScreen('giochi');
+}
+
+function renderImpostazioni(container) {
+  const themes = ['verde','blu','viola','arancio','rosa','scuro'];
+  const colors = {verde:'#22c55e',blu:'#3b82f6',viola:'#8b5cf6',arancio:'#f97316',rosa:'#ec4899',scuro:'#1e293b'};
+  let themeHtml = '';
+  themes.forEach(function(t) {
+    themeHtml +=
+      '<div class="theme-option ' + (user.theme===t?'selected':'') + '" onclick="changeTheme(\'' + t + '\')">' +
+        '<div class="swatch" style="background:' + colors[t] + '"></div>' +
+        '<span>' + t.charAt(0).toUpperCase() + t.slice(1) + '</span></div>';
+  });
+
+  container.innerHTML =
+    '<div class="settings-card">' +
+      '<h3>👤 I tuoi dati</h3>' +
+      '<div class="form-group"><label>Nome</label><input type="text" id="set-name" value="' + (user.name||'') + '" /></div>' +
+      '<div class="form-group"><label>Età</label><input type="number" id="set-age" value="' + (user.age||12) + '" min="6" max="18" /></div>' +
+      '<div class="form-group"><label>Email</label><input type="email" id="set-email" value="' + (user.email||'') + '" /></div>' +
+      '<div class="form-group"><label>Obiettivo (€)</label><input type="number" id="set-goal" value="' + (user.goal||100) + '" min="1" /></div>' +
+      '<button class="btn-primary" onclick="saveSettings()">Salva modifiche</button></div>' +
+    '<div class="settings-card"><h3>🎨 Cambia tema</h3><div class="theme-grid">' + themeHtml + '</div></div>' +
+    '<div class="settings-card"><h3>📊 Riepilogo</h3>' +
+      '<p style="font-size:13px;line-height:1.7;color:var(--muted)">Stelline: <strong>' + stars + ' ⭐</strong><br>Movimenti: <strong>' + transactions.length + '</strong><br>Premi riscattati: <strong>' + claimedRewards.length + '</strong></p></div>' +
+    '<div class="settings-card" style="text-align:center">' +
+      '<button class="btn-primary" style="background:#3b82f6;margin-bottom:10px" type="button" onclick="saveCompleteAppToFiles()">💾 Salva app su File (iPhone)</button>' +
+      '<button class="btn-primary" style="background:#3b82f6;margin-bottom:10px" type="button" onclick="downloadAccountBackup()">📂 Backup JSON</button>' +
+      '<button class="btn-primary" style="background:#0ea5e9;margin-bottom:10px" type="button" onclick="triggerImportAccount()">📥 Importa account da file</button>' +
+      '<button class="btn-primary" style="background:#ef4444" type="button" onclick="resetApp()">Cancella tutti i dati</button></div>';
+}
+
+function changeTheme(theme) {
+  applyTheme(theme);
+  saveData();
+  showToast('Tema cambiato!');
+  showScreen('impostazioni');
+}
+
+/* ========== GAMES ========== */
+function closeGame() {
+  if (gameInterval) {
+    clearInterval(gameInterval);
+    gameInterval = null;
+  }
+  window.onkeydown = null;
+  document.getElementById('game-overlay').classList.remove('show');
+  document.getElementById('game-over-box').classList.remove('show');
+  document.getElementById('game-area').innerHTML = '';
+  currentGame = null;
+}
+
+function restartCurrentGame() {
+  document.getElementById('game-over-box').classList.remove('show');
+  if (currentGame === 'snake') startSnake();
+  else if (currentGame === 'block') startBlockBlast();
+  else if (currentGame === 'hangman') startHangman();
+}
+
+function showGameOver(score) {
+  document.getElementById('game-over-score').textContent = 'Punteggio: ' + score;
+  document.getElementById('game-over-box').classList.add('show');
+}
+
+function startSnake() {
+  currentGame = 'snake';
+  if (gameInterval) { clearInterval(gameInterval); gameInterval = null; }
+
+  var maxSize = Math.min(window.innerWidth - 28, 340);
+  var grid = 15;
+  var cell = Math.floor(maxSize / grid);
+  var canvasSize = cell * grid;
+
+  var area = document.getElementById('game-area');
+  area.innerHTML =
+    '<div class="game-canvas-wrap">' +
+      '<canvas id="snakeCanvas" width="' + canvasSize + '" height="' + canvasSize + '"></canvas>' +
+    '</div>' +
+    '<div class="game-controls">' +
+      '<div class="ctrl-row"><button type="button" class="ctrl-btn" id="sn-up">▲</button></div>' +
+      '<div class="ctrl-row">' +
+        '<button type="button" class="ctrl-btn" id="sn-left">◀</button>' +
+        '<button type="button" class="ctrl-btn" id="sn-down">▼</button>' +
+        '<button type="button" class="ctrl-btn" id="sn-right">▶</button>' +
+      '</div>' +
+    '</div>';
+
+  document.getElementById('game-overlay').classList.add('show');
+  document.getElementById('game-over-box').classList.remove('show');
+  document.getElementById('game-score').textContent = 'Punteggio: 0';
+
+  var canvas = document.getElementById('snakeCanvas');
+  var ctx = canvas.getContext('2d');
+
+  var snake = [{x: 7, y: 7}];
+  var dirX = 1, dirY = 0;
+  var nextX = 1, nextY = 0;
+  var food = {x: 3, y: 3};
+  var score = 0;
+  var alive = true;
+
+  function placeFood() {
+    var ok = false;
+    while (!ok) {
+      food.x = Math.floor(Math.random() * grid);
+      food.y = Math.floor(Math.random() * grid);
+      ok = true;
+      for (var i = 0; i < snake.length; i++) {
+        if (snake[i].x === food.x && snake[i].y === food.y) { ok = false; break; }
+      }
+    }
+  }
+  placeFood();
+
+  function draw() {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, canvasSize, canvasSize);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(food.x * cell + cell / 2, food.y * cell + cell / 2, cell / 2 - 2, 0, Math.PI * 2);
+    ctx.fill();
+    for (var i = 0; i < snake.length; i++) {
+      ctx.fillStyle = i === 0 ? '#22c55e' : '#4ade80';
+      ctx.fillRect(snake[i].x * cell + 1, snake[i].y * cell + 1, cell - 2, cell - 2);
+    }
+  }
+
+  function setDir(nx, ny) {
+    // no reverse
+    if (nx + dirX === 0 && ny + dirY === 0) return;
+    nextX = nx;
+    nextY = ny;
+  }
+
+  function step() {
+    if (!alive) return;
+    dirX = nextX;
+    dirY = nextY;
+    var head = { x: snake[0].x + dirX, y: snake[0].y + dirY };
+    if (head.x < 0 || head.x >= grid || head.y < 0 || head.y >= grid) {
+      alive = false;
+      clearInterval(gameInterval); gameInterval = null;
+      showGameOver(score);
+      return;
+    }
+    for (var i = 0; i < snake.length; i++) {
+      if (snake[i].x === head.x && snake[i].y === head.y) {
+        alive = false;
+        clearInterval(gameInterval); gameInterval = null;
+        showGameOver(score);
+        return;
+      }
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score += 10;
+      document.getElementById('game-score').textContent = 'Punteggio: ' + score;
+      placeFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function bindBtn(id, nx, ny) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    b.onclick = function(e) {
+      e.preventDefault();
+      setDir(nx, ny);
+    };
+  }
+  bindBtn('sn-up', 0, -1);
+  bindBtn('sn-down', 0, 1);
+  bindBtn('sn-left', -1, 0);
+  bindBtn('sn-right', 1, 0);
+
+  // swipe on canvas
+  var tx0 = null, ty0 = null;
+  canvas.addEventListener('touchstart', function(e) {
+    if (e.touches[0]) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }
+  }, {passive: true});
+  canvas.addEventListener('touchend', function(e) {
+    if (tx0 === null || !e.changedTouches[0]) return;
+    var dx = e.changedTouches[0].clientX - tx0;
+    var dy = e.changedTouches[0].clientY - ty0;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (dx > 20) setDir(1, 0);
+      else if (dx < -20) setDir(-1, 0);
+    } else {
+      if (dy > 20) setDir(0, 1);
+      else if (dy < -20) setDir(0, -1);
+    }
+    tx0 = null; ty0 = null;
+  }, {passive: true});
+
+  window.onkeydown = function(e) {
+    if (e.key === 'ArrowUp') { e.preventDefault(); setDir(0, -1); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setDir(0, 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setDir(-1, 0); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); setDir(1, 0); }
+  };
+
+  draw();
+  gameInterval = setInterval(step, 160);
+}
+
+function startBlockBlast() {
+  currentGame = 'block';
+  if (gameInterval) { clearInterval(gameInterval); gameInterval = null; }
+
+  var GRID = 8;
+  var maxSize = Math.min(window.innerWidth - 36, 300);
+  var cell = Math.floor(maxSize / GRID);
+  var canvasSize = cell * GRID;
+  var colors = ['#22c55e','#3b82f6','#f97316','#ec4899','#8b5cf6','#eab308'];
+  var shapes = [
+    [[1]], [[1,1]], [[1,1,1]],
+    [[1,1],[1,1]],
+    [[1,0],[1,0],[1,1]], [[0,1],[0,1],[1,1]],
+    [[1,1,1],[0,1,0]],
+    [[1,1],[1,0]], [[1,1],[0,1]]
+  ];
+
+  var board = [];
+  for (var r = 0; r < GRID; r++) {
+    board[r] = [];
+    for (var c = 0; c < GRID; c++) board[r][c] = 0;
+  }
+  var score = 0;
+  var pieces = [];
+  var selectedPiece = null;
+  var preview = null;
+
+  var area = document.getElementById('game-area');
+  area.innerHTML =
+    '<div class="game-canvas-wrap">' +
+      '<canvas id="blockCanvas" width="' + canvasSize + '" height="' + canvasSize + '" style="width:' + canvasSize + 'px;height:' + canvasSize + 'px;max-width:100%;touch-action:none;display:block;"></canvas>' +
+    '</div>' +
+    '<div class="bb-pieces" id="bb-pieces"></div>' +
+    '<p class="bb-hint">1) Tocca un pezzo  2) Tocca la casella sulla griglia</p>';
+
+  document.getElementById('game-overlay').classList.add('show');
+  document.getElementById('game-over-box').classList.remove('show');
+  document.getElementById('game-score').textContent = 'Punteggio: 0';
+
+  var canvas = document.getElementById('blockCanvas');
+  var ctx = canvas.getContext('2d');
+
+  function newPieces() {
+    pieces = [];
+    for (var i = 0; i < 3; i++) {
+      pieces.push({
+        shape: shapes[Math.floor(Math.random() * shapes.length)],
+        color: colors[Math.floor(Math.random() * colors.length)],
+        used: false
+      });
+    }
+    selectedPiece = null;
+    preview = null;
+    renderPieces();
+  }
+
+  function renderPieces() {
+    var container = document.getElementById('bb-pieces');
+    if (!container) return;
+    container.innerHTML = '';
+    pieces.forEach(function(p, idx) {
+      if (p.used) return;
+      var wrap = document.createElement('button');
+      wrap.type = 'button';
+      wrap.className = 'bb-piece' + (selectedPiece === idx ? ' selected' : '');
+      wrap.style.cssText = 'background:#1e293b;border-radius:10px;padding:8px;border:3px solid ' +
+        (selectedPiece === idx ? '#22c55e' : '#334155') + ';cursor:pointer;touch-action:manipulation;';
+      var rows = p.shape.length, cols = p.shape[0].length, pc = 18;
+      var cnv = document.createElement('canvas');
+      cnv.width = cols * pc; cnv.height = rows * pc;
+      cnv.style.pointerEvents = 'none';
+      var cctx = cnv.getContext('2d');
+      for (var rr = 0; rr < rows; rr++) {
+        for (var cc = 0; cc < cols; cc++) {
+          if (p.shape[rr][cc]) {
+            cctx.fillStyle = p.color;
+            cctx.fillRect(cc * pc + 1, rr * pc + 1, pc - 2, pc - 2);
+          }
+        }
+      }
+      wrap.appendChild(cnv);
+      wrap.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectedPiece = idx;
+        preview = null;
+        renderPieces();
+        drawBoard();
+        showToast('Ora tocca la griglia');
+      });
+      container.appendChild(wrap);
+    });
+  }
+
+  function cellFromEvent(e) {
+    var rect = canvas.getBoundingClientRect();
+    var clientX, clientY;
+    if (e.changedTouches && e.changedTouches[0]) {
+      clientX = e.changedTouches[0].clientX;
+      clientY = e.changedTouches[0].clientY;
+    } else if (e.touches && e.touches[0]) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    var x = Math.floor((clientX - rect.left) / (rect.width / GRID));
+    var y = Math.floor((clientY - rect.top) / (rect.height / GRID));
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x >= GRID) x = GRID - 1;
+    if (y >= GRID) y = GRID - 1;
+    return { x: x, y: y };
+  }
+
+  function canPlace(shape, x, y) {
+    for (var rr = 0; rr < shape.length; rr++) {
+      for (var cc = 0; cc < shape[0].length; cc++) {
+        if (!shape[rr][cc]) continue;
+        var nx = x + cc, ny = y + rr;
+        if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID) return false;
+        if (board[ny][nx]) return false;
+      }
+    }
+    return true;
+  }
+
+  function placeShape(shape, color, x, y) {
+    for (var rr = 0; rr < shape.length; rr++) {
+      for (var cc = 0; cc < shape[0].length; cc++) {
+        if (shape[rr][cc]) board[y + rr][x + cc] = color;
+      }
+    }
+  }
+
+  function clearLines() {
+    var cleared = 0;
+    for (var rr = 0; rr < GRID; rr++) {
+      var full = true;
+      for (var cc = 0; cc < GRID; cc++) if (!board[rr][cc]) { full = false; break; }
+      if (full) {
+        for (var c = 0; c < GRID; c++) board[rr][c] = 0;
+        cleared++;
+      }
+    }
+    for (var cc = 0; cc < GRID; cc++) {
+      var fullc = true;
+      for (var rr = 0; rr < GRID; rr++) if (!board[rr][cc]) { fullc = false; break; }
+      if (fullc) {
+        for (var r = 0; r < GRID; r++) board[r][cc] = 0;
+        cleared++;
+      }
+    }
+    if (cleared > 0) {
+      score += cleared * 10 * cleared;
+      document.getElementById('game-score').textContent = 'Punteggio: ' + score;
+    }
+  }
+
+  function anyMoveLeft() {
+    var remaining = pieces.filter(function(p){ return !p.used; });
+    if (!remaining.length) return true;
+    for (var i = 0; i < remaining.length; i++) {
+      var p = remaining[i];
+      for (var y = 0; y < GRID; y++) {
+        for (var x = 0; x < GRID; x++) {
+          if (canPlace(p.shape, x, y)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function drawBoard() {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, canvasSize, canvasSize);
+    for (var rr = 0; rr < GRID; rr++) {
+      for (var cc = 0; cc < GRID; cc++) {
+        ctx.strokeStyle = '#334155';
+        ctx.strokeRect(cc * cell + 0.5, rr * cell + 0.5, cell, cell);
+        if (board[rr][cc]) {
+          ctx.fillStyle = board[rr][cc];
+          ctx.fillRect(cc * cell + 2, rr * cell + 2, cell - 4, cell - 4);
+        }
+      }
+    }
+    if (preview && selectedPiece !== null && pieces[selectedPiece] && !pieces[selectedPiece].used) {
+      var p = pieces[selectedPiece];
+      var shape = p.shape;
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = preview.ok ? p.color : '#ef4444';
+      for (var rr = 0; rr < shape.length; rr++) {
+        for (var cc = 0; cc < shape[0].length; cc++) {
+          if (!shape[rr][cc]) continue;
+          var gx = preview.x + cc, gy = preview.y + rr;
+          if (gx >= 0 && gx < GRID && gy >= 0 && gy < GRID) {
+            ctx.fillRect(gx * cell + 2, gy * cell + 2, cell - 4, cell - 4);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function tryPlaceAt(x, y) {
+    if (selectedPiece === null) {
+      showToast('Prima scegli un pezzo sotto');
+      return;
+    }
+    var p = pieces[selectedPiece];
+    if (!p || p.used) return;
+    if (!canPlace(p.shape, x, y)) {
+      showToast('Qui non ci sta');
+      return;
+    }
+    placeShape(p.shape, p.color, x, y);
+    p.used = true;
+    selectedPiece = null;
+    preview = null;
+    clearLines();
+    drawBoard();
+    renderPieces();
+    if (pieces.every(function(pp){ return pp.used; })) newPieces();
+    if (!anyMoveLeft()) showGameOver(score);
+  }
+
+  canvas.addEventListener('click', function(e) {
+    var pos = cellFromEvent(e);
+    tryPlaceAt(pos.x, pos.y);
+  });
+  canvas.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    if (selectedPiece === null) return;
+    var pos = cellFromEvent(e);
+    var p = pieces[selectedPiece];
+    if (!p || p.used) return;
+    preview = { x: pos.x, y: pos.y, ok: canPlace(p.shape, pos.x, pos.y) };
+    drawBoard();
+  }, {passive: false});
+  canvas.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (selectedPiece === null) return;
+    var pos = cellFromEvent(e);
+    var p = pieces[selectedPiece];
+    if (!p || p.used) return;
+    preview = { x: pos.x, y: pos.y, ok: canPlace(p.shape, pos.x, pos.y) };
+    drawBoard();
+  }, {passive: false});
+  canvas.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    var pos = cellFromEvent(e);
+    tryPlaceAt(pos.x, pos.y);
+  }, {passive: false});
+
+  newPieces();
+  drawBoard();
+}
+
+function startHangman() {
+  currentGame = 'hangman';
+  if (gameInterval) { clearInterval(gameInterval); gameInterval = null; }
+
+  var words = [
+    'RISPARMIO','PAGHETTA','MONETA','SALVADANAIO','BILANCIO','SPESA',
+    'ENTRATA','USCITA','OBIETTIVO','PREMIO','STELLA','CALENDARIO',
+    'SCUOLA','AMICO','TELEFONO','GIARDINO','BICICLETTA','LIBRO',
+    'GELATO','PIZZA','CALCIO','MUSICA','VIAGGIO','FAMIGLIA'
+  ];
+  var word = words[Math.floor(Math.random() * words.length)];
+  var guessed = {};
+  var wrong = 0;
+  var maxWrong = 6;
+  var over = false;
+
+  var area = document.getElementById('game-area');
+  area.innerHTML =
+    '<div style="color:#fff;text-align:center;width:100%;max-width:360px;">' +
+      '<div id="hang-art" style="font-family:monospace;font-size:15px;line-height:1.25;white-space:pre;margin:8px auto;background:#1e293b;padding:12px;border-radius:12px;display:inline-block;text-align:left;"></div>' +
+      '<div id="hang-word" style="font-size:26px;letter-spacing:6px;font-weight:800;margin:16px 0;min-height:40px;"></div>' +
+      '<div id="hang-info" style="color:#94a3b8;font-size:14px;margin-bottom:12px;"></div>' +
+      '<div id="hang-keys" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div>' +
+    '</div>';
+
+  document.getElementById('game-overlay').classList.add('show');
+  document.getElementById('game-over-box').classList.remove('show');
+  document.getElementById('game-score').textContent = 'Errori: 0/' + maxWrong;
+
+  var stages = [
+    ['  +---+','  |   |','      |','      |','      |','      |','========='],
+    ['  +---+','  |   |','  O   |','      |','      |','      |','========='],
+    ['  +---+','  |   |','  O   |','  |   |','      |','      |','========='],
+    ['  +---+','  |   |','  O   |',' /|   |','      |','      |','========='],
+    ['  +---+','  |   |','  O   |',' /|\\  |','      |','      |','========='],
+    ['  +---+','  |   |','  O   |',' /|\\  |',' /    |','      |','========='],
+    ['  +---+','  |   |','  O   |',' /|\\  |',' / \\  |','      |','=========']
+  ];
+
+  function render() {
+    document.getElementById('hang-art').textContent = stages[Math.min(wrong, stages.length - 1)].join(String.fromCharCode(10));
+    var shown = '';
+    var win = true;
+    for (var i = 0; i < word.length; i++) {
+      var ch = word[i];
+      if (guessed[ch]) shown += ch + ' ';
+      else { shown += '_ '; win = false; }
+    }
+    document.getElementById('hang-word').textContent = shown.trim();
+    document.getElementById('hang-info').textContent = 'Errori: ' + wrong + ' / ' + maxWrong;
+    document.getElementById('game-score').textContent = 'Errori: ' + wrong + '/' + maxWrong;
+
+    if (win) {
+      over = true;
+      document.querySelector('#game-over-box h2').textContent = 'Bravo!';
+      document.getElementById('game-over-score').textContent = 'Hai vinto! Parola: ' + word;
+      document.getElementById('game-over-box').classList.add('show');
+      return;
+    }
+    if (wrong >= maxWrong) {
+      over = true;
+      document.querySelector('#game-over-box h2').textContent = 'Hai perso';
+      document.getElementById('game-over-score').textContent = 'Parola: ' + word;
+      document.getElementById('game-over-box').classList.add('show');
+    }
+  }
+
+  function guess(letter) {
+    if (over || guessed[letter]) return;
+    guessed[letter] = true;
+    if (word.indexOf(letter) === -1) wrong++;
+    var btn = document.getElementById('hk-' + letter);
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.35';
+    }
+    render();
+  }
+
+  var keys = document.getElementById('hang-keys');
+  var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (var i = 0; i < alphabet.length; i++) {
+    (function(letter) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'hk-' + letter;
+      b.textContent = letter;
+      b.style.cssText = 'width:34px;height:40px;border:none;border-radius:10px;background:#334155;color:#fff;font-weight:700;font-size:14px;cursor:pointer;touch-action:manipulation;';
+      b.onclick = function(e) {
+        e.preventDefault();
+        guess(letter);
+      };
+      keys.appendChild(b);
+    })(alphabet[i]);
+  }
+
+  render();
+}
+
+function openTxModal(type) {
+  txType = type;
+  calcValue = '0';
+  calcExpression = '';
+  window._cv = '0';
+  window._ce = '';
+  window.calcValue = '0';
+  window.calcExpression = '';
+  selectedCategory = null;
+  var disp = document.getElementById('calc-display');
+  if (disp) disp.textContent = '0';
+  document.getElementById('modal-tx-title').textContent = type === 'income' ? 'Nuova entrata 💵' : 'Nuova uscita 🛒';
+  document.getElementById('selected-cat').innerHTML = '🛒 Seleziona categoria';
+  var list = document.getElementById('cat-list');
+  if (list) { list.style.display = 'none'; list.innerHTML = ''; }
+  document.getElementById('modal-tx').classList.add('show');
+  // collega i tasti ogni volta (fondamentale su iPhone)
+  setTimeout(bindCalcButtons, 0);
+  setTimeout(bindCalcButtons, 50);
+}
+
+function closeModal() {
+  document.getElementById('modal-tx').classList.remove('show');
+}
+
+
+
+window._cv = '0';
+window._ce = '';
+
+window.calcTap = function(key) {
+  var display = document.getElementById('calc-display');
+  if (!display) return;
+  var cv = window._cv;
+  var ce = window._ce;
+  if (typeof cv !== 'string') cv = '0';
+  if (typeof ce !== 'string') ce = '';
+
+  function setDisplay(t) { display.textContent = t; }
+
+  if (key === 'C') {
+    cv = '0'; ce = '';
+    setDisplay('0');
+    window._cv = cv; window._ce = ce;
+    window.calcValue = cv;
+    return;
+  }
+  if (key === 'BS') {
+    if (ce) {
+      ce = ce.slice(0, -1);
+      setDisplay(ce || '0');
+    } else {
+      cv = cv.length <= 1 ? '0' : cv.slice(0, -1);
+      setDisplay(cv);
+    }
+    window._cv = cv; window._ce = ce;
+    window.calcValue = ce ? cv : cv;
+    return;
+  }
+  if (key === '=') {
+    try {
+      var expr = (ce || cv).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+      if (/[+\-*/.]$/.test(expr)) expr = expr.slice(0, -1);
+      var result = new Function('return (' + expr + ')')();
+      if (!isFinite(result)) throw new Error('x');
+      cv = String(parseFloat(Number(result).toFixed(2)));
+      ce = '';
+      setDisplay(cv);
+    } catch (e) {
+      setDisplay('Errore');
+      cv = '0'; ce = '';
+    }
+    window._cv = cv; window._ce = ce;
+    window.calcValue = cv;
+    return;
+  }
+  if (key === '00') {
+    if (ce) { ce += '00'; setDisplay(ce); }
+    else if (cv !== '0') { cv += '00'; setDisplay(cv); }
+    window._cv = cv; window._ce = ce;
+    window.calcValue = cv;
+    return;
+  }
+  if (key === '+' || key === '-' || key === '*' || key === '/') {
+    if (!ce) ce = cv || '0';
+    if (/[+\-*/]$/.test(ce)) ce = ce.slice(0, -1) + key;
+    else ce += key;
+    setDisplay(ce.replace(/\*/g,'×').replace(/\//g,'÷'));
+    window._cv = cv; window._ce = ce;
+    window.calcValue = cv;
+    return;
+  }
+  // digit / dot
+  if (ce) {
+    var parts = ce.split(/[+\-*/]/);
+    var last = parts[parts.length - 1] || '';
+    if (key === '.' && last.indexOf('.') !== -1) return;
+    if (key === '.' && last === '') ce += '0.';
+    else ce += key;
+    setDisplay(ce.replace(/\*/g,'×').replace(/\//g,'÷'));
+  } else {
+    if (key === '.' && cv.indexOf('.') !== -1) return;
+    if (cv === '0' && key !== '.') cv = key;
+    else if (cv === '0' && key === '.') cv = '0.';
+    else cv += key;
+    setDisplay(cv);
+  }
+  window._cv = cv; window._ce = ce;
+  window.calcValue = cv;
+};
+
+function bindCalcButtons() {
+  var grid = document.getElementById('calc-grid');
+  if (!grid) return;
+  var buttons = grid.querySelectorAll('.calc-btn');
+  for (var i = 0; i < buttons.length; i++) {
+    (function(btn) {
+      var key = btn.getAttribute('data-k');
+      if (!key) return;
+      btn.onclick = null;
+      btn.ontouchend = null;
+      btn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.calcTap(key);
+      };
+      // iOS Safari: touchend is more reliable than click in some modals
+      btn.ontouchend = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.calcTap(key);
+      };
+    })(buttons[i]);
+  }
+}
+
+function toggleCatList() {
+  const list = document.getElementById('cat-list');
+  if (list.style.display === 'flex') list.style.display = 'none';
+  else { renderCategories(); list.style.display = 'flex'; }
+}
+
+function renderCategories() {
+  const list = document.getElementById('cat-list');
+  const cats = categories[txType];
+  list.innerHTML = '';
+  cats.forEach(function(c) {
+    const wrapper = document.createElement('div');
+    const item = document.createElement('div');
+    item.className = 'cat-item';
+    item.innerHTML = '<span class="emoji">' + c.emoji + '</span><span class="name">' + c.name + '</span>' + (c.sub ? '<span class="arrow">▼</span>' : '');
+    if (c.sub) {
+      const subBox = document.createElement('div');
+      subBox.className = 'subcats';
+      subBox.id = 'sub-' + c.id;
+      c.sub.forEach(function(s) {
+        const subItem = document.createElement('div');
+        subItem.className = 'subcat-item';
+        subItem.textContent = s.name;
+        subItem.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          selectCat(s.name, c.emoji);
+        });
+        subBox.appendChild(subItem);
+      });
+      item.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        document.querySelectorAll('.subcats.open').forEach(function(el) {
+          if (el !== subBox) {
+            el.classList.remove('open');
+            const prev = el.previousElementSibling;
+            if (prev) {
+              const arr = prev.querySelector('.arrow');
+              if (arr) arr.classList.remove('open');
+            }
+          }
+        });
+        subBox.classList.toggle('open');
+        const arrow = item.querySelector('.arrow');
+        if (arrow) arrow.classList.toggle('open');
+      });
+      wrapper.appendChild(item);
+      wrapper.appendChild(subBox);
+    } else {
+      item.addEventListener('click', function() { selectCat(c.name, c.emoji); });
+      wrapper.appendChild(item);
+    }
+    list.appendChild(wrapper);
+  });
+}
+
+function selectCat(name, emoji) {
+  selectedCategory = { name: name, emoji: emoji };
+  document.getElementById('selected-cat').innerHTML = emoji + ' ' + name;
+  document.getElementById('cat-list').style.display = 'none';
+}
+
+function saveTransaction() {
+  let amount = parseFloat(window._cv || window.calcValue || calcValue);
+  if (isNaN(amount) || amount <= 0) { showToast('Inserisci un importo valido!'); return; }
+  if (!selectedCategory) { showToast('Seleziona una categoria!'); return; }
+  transactions.push({
+    id: Date.now(),
+    type: txType,
+    amount: amount,
+    category: selectedCategory.name,
+    emoji: selectedCategory.emoji,
+    date: new Date().toISOString()
+  });
+  updateStarsFromBalance();
+  saveData();
+  closeModal();
+  showToast(txType === 'income' ? 'Entrata aggiunta! 🎉' : 'Uscita registrata!');
+  if (currentScreen === 'home') showScreen('home');
+}
+
+function getBalance() {
+  return transactions.reduce(function(s, t) {
+    return s + (t.type === 'income' ? t.amount : -t.amount);
+  }, 0);
+}
+
+function updateStarsFromBalance() {
+  const balance = Math.max(0, getBalance());
+  const fromBalance = Math.floor(balance / 4);
+  if (fromBalance > stars) stars = fromBalance;
+  const el = document.getElementById('stars-count');
+  if (el) el.textContent = stars;
+  saveData();
+}
+
+function saveSettings() {
+  user.name = document.getElementById('set-name').value.trim() || user.name;
+  user.age = parseInt(document.getElementById('set-age').value) || user.age;
+  user.email = document.getElementById('set-email').value.trim();
+  user.goal = parseFloat(document.getElementById('set-goal').value) || user.goal;
+  document.getElementById('user-name').textContent = user.name;
+  saveData();
+  showToast('Dati aggiornati! ✅');
+}
+
+function resetApp() {
+  if (confirm('Cancellare TUTTI i dati? Non si può annullare.')) {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY + '_backup');
+    } catch(e) {}
+    location.reload();
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+</script>
+</body>
+</html>
